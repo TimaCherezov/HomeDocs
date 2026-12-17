@@ -1,0 +1,15 @@
+using Documents.Domain.Documents;
+using Microsoft.EntityFrameworkCore;
+
+namespace Documents.Infrastructure.Persistence;
+
+public sealed class DocumentsDbContext(DbContextOptions<DocumentsDbContext> options)
+    : DbContext(options)
+{
+    public DbSet<Document> Documents => Set<Document>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(DocumentsDbContext).Assembly);
+    }
+}
