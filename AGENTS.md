@@ -10,9 +10,9 @@ HomeDocs — персональный AI-ассистент по личным д
 
 ## Стек
 
-C# / .NET 10, ASP.NET Core (Controllers), MediatR + source generator, pipeline
-behaviors, FluentValidation, PostgreSQL + EF Core + pgvector, Kafka +
-Confluent.Kafka, gRPC (HTTP/2, Protobuf), MinIO (S3 API), YandexGPT
+C# / .NET 10, ASP.NET Core (Controllers), Mediator (Martin Othamar) + source
+generator, pipeline behaviors, FluentValidation, PostgreSQL + EF Core + pgvector,
+Kafka + Confluent.Kafka, gRPC (HTTP/2, Protobuf), MinIO (S3 API), YandexGPT
 (генерация ответов), Yandex Embeddings (векторизация), Serilog, OpenTelemetry,
 Prometheus/Grafana, xUnit, Testcontainers, Docker Compose, GitHub Actions. Стек
 не является разрешением добавлять всё сразу: новые библиотеки и сервисы —
@@ -60,9 +60,11 @@ Documents.Application/
   локальные ошибки лежат рядом; общих `Commands`/`Handlers` нет.
 - CQRS — логический: команды меняют состояние, запросы читают. Отдельные
   проекты/БД под CQRS не создаём.
-- MediatR используется для dispatch; source generator — для регистрации
-  handler'ов. Pipeline behaviors — валидация, логирование и другие сквозные
-  аспекты. Не добавляй AutoMapper и event-sourcing/CQRS-фреймворки.
+- Mediator (Martin Othamar) используется для dispatch; source generator — для
+  регистрации handler'ов. `Mediator.SourceGenerator` подключается только в
+  исполняемых проектах Api/Worker, `Mediator.Abstractions` — в Application и
+  исполняемых проектах. Pipeline behaviors — валидация, логирование и другие
+  сквозные аспекты. Не добавляй AutoMapper и event-sourcing/CQRS-фреймворки.
 - Handler не знает про HTTP; Controller тонкий и вызывает `IMediator.Send`.
   Ожидаемые ошибки — `Result`/`Error`; исключения — для инвариантов и сбоев.
 - Валидация формата — FluentValidation через pipeline behavior; инварианты — в
@@ -108,6 +110,17 @@ Documents.Application/
 - Definition of Done: сборка, тесты, миграции, отсутствие секретов, обновлённые
   документы при изменении контрактов/схемы.
 
+## Сборка и тестирование
+
+- Не запускай сборку (`dotnet build`) и тесты (`dotnet test`) без необходимости.
+- Запускай проверки только тогда, когда изменения затрагивают код и результат
+  проверки действительно нужен.
+- Не собирай всё решение, если достаточно проверить отдельный проект.
+- Не повторяй успешно выполненные проверки без причины.
+- Если задача касается только документации, конфигурации или Git, не запускай
+  сборку и тесты.
+- Если проверка не выполнялась, прямо укажи это в ответе.
+
 ## Границы и стиль работы
 
 - Работай маленькими вертикальными срезами: сценарий → тесты → проверка.
@@ -115,5 +128,5 @@ Documents.Application/
 - Не создавай проекты, Dockerfile, миграции и инфраструктуру без необходимости.
 - Не выдумывай требования; неясное — в открытые вопросы `ARCHITECTURE.md`.
 - Пользовательские тексты — русский; код, события и поля API — английский.
-- Команды после появления проектов: `dotnet build HomeDocs.sln`,
-  `dotnet test HomeDocs.sln`, `docker compose up -d`.
+- Для локального запуска используй Docker Compose после его появления; полную
+  сборку/тесты запускай только по правилам раздела «Сборка и тестирование».

@@ -43,9 +43,9 @@ flowchart LR
 ```
 
 В текущей архитектуре нет Ingress/Gateway: клиент обращается к API напрямую
-(локально — по портам Docker Compose). Ingress/Gateway появится при переходе на
-Kubernetes. Kafka не хранит бизнес-данные: источник истины — базы сервисов.
-Knowledge.Api не публикуется в интернет.
+(локально — по портам Docker Compose). Ingress/Gateway рассматривается при
+переходе на Kubernetes. Kafka не хранит бизнес-данные: источник истины — базы
+сервисов. Knowledge.Api не публикуется в интернет.
 
 ## 3. Ответственность сервисов
 
@@ -57,7 +57,7 @@ Knowledge.Api не публикуется в интернет.
 
 `Knowledge.Api` — внутренний gRPC-сервис поиска. `Knowledge.Worker` — обработка
 событий. Оба используют общие Application/Domain/Infrastructure. `Documents.Api`
-и `Assistant.Api` предоставляют внешний REST API через Controllers.
+и `Assistant.Api` предоставляют внешний REST API на ASP.NET Core Controllers.
 
 Identity внутри Documents — компромисс MVP, чтобы не добавлять четвёртый сервис
 и IdP. Остальные сервисы доверяют JWT и получают `userId` из токена. Выделение
@@ -90,8 +90,8 @@ Documents.Api/Assistant.Api содержат REST Controllers; Knowledge.Api —
   validator и response лежат рядом. Общих `Commands`/`Handlers` нет.
 - CQRS — логический: команды меняют состояние, запросы читают. Отдельные
   проекты/БД под CQRS не создаём.
-- MediatR + source generator регистрирует handler'ы; pipeline behaviors
-  выполняют FluentValidation, логирование и другие сквозные аспекты.
+- Mediator (Martin Othamar) + source generator регистрирует handler'ы; pipeline
+  behaviors выполняют FluentValidation, логирование и другие сквозные аспекты.
 - Handler не знает про HTTP/gRPC; ожидаемые ошибки — `Result`/`Error`.
 - Интерфейсы — только для реальных портов, не для каждого класса.
 - Сервисы не ссылаются друг на друга и не имеют общих доменных библиотек.
@@ -102,7 +102,7 @@ Documents.Api/Assistant.Api содержат REST Controllers; Knowledge.Api —
 
 ### REST и gRPC
 
-- Внешний API Documents.Api и Assistant.Api — REST Controllers.
+- Внешний API Documents.Api и Assistant.Api — REST Controllers (ASP.NET Core).
 - Assistant.Api → Knowledge.Api — gRPC `KnowledgeSearch.Search` (HTTP/2,
   Protobuf, `.proto` в `protos/`). Передаются query, `userId` из JWT, topK и
   фильтры; задаётся deadline и `CancellationToken`.
@@ -243,7 +243,7 @@ sequenceDiagram
   через Reciprocal Rank Fusion. Фильтр по `userId` обязателен.
 - В контекст попадают top-K фрагментов в пределах бюджета токенов; история
   диалога ограничена и не является источником фактов.
-- YandexGPT обязана ссылаться на `[S#]`. Assistant проверяет номера; при
+- Модель YandexGPT обязана ссылаться на `[S#]`. Assistant проверяет номера; при
   невалидных цитатах — один повтор, затем контролируемая ошибка без «ответа без
   источников».
 - Если кандидатов нет — детерминированный отказ без LLM. Если кандидаты есть,
@@ -260,7 +260,7 @@ sequenceDiagram
 | Три сервиса, Knowledge с Api и Worker | Разделяет жизненный цикл файла, индекса и диалога; Worker масштабируется отдельно |
 | Отдельные БД на одном кластере в MVP | Изоляция и независимые миграции без стоимости трёх кластеров |
 | Kafka + outbox/inbox | Надёжная асинхронная обработка без распределённых транзакций |
-| REST Controllers + MediatR/CQRS | Тонкие контроллеры, единый dispatch, логическое разделение команд и запросов |
+| REST Controllers + Mediator/CQRS | Тонкие контроллеры, единый dispatch, логическое разделение команд и запросов |
 | gRPC Assistant → Knowledge | Типизированный внутренний контракт, HTTP/2, Protobuf; REST остаётся внешним |
 | Identity в Documents | Не добавляет четвёртый сервис; JWT/JWKS оставляет путь к выделению |
 | Assistant — пользовательский API поиска и чата | REST Controllers; Knowledge остаётся внутренним gRPC-сервисом |
@@ -293,8 +293,8 @@ sequenceDiagram
 - Observability: Serilog, OpenTelemetry, Prometheus/Grafana; метрики задержек,
   ошибок, consumer lag, outbox backlog, DLQ, LLM latency/токенов; health checks.
 - Локально — Docker Compose: PostgreSQL + pgvector, Kafka (KRaft), MinIO,
-  сервисы. Ingress/Gateway не закладываем; он появится при переходе на
-  Kubernetes. Production-площадка и managed-сервисы — открытый вопрос.
+  сервисы. Ingress/Gateway не закладываем; его можно рассмотреть при переходе
+  на Kubernetes. Production-площадка и managed-сервисы — открытый вопрос.
   Миграции — отдельным шагом деплоя.
 
 ## 11. Открытые вопросы
@@ -307,5 +307,5 @@ sequenceDiagram
 6. Очищать ли цитаты в истории чата при удалении документа?
 7. Лимиты: размер, страницы, количество документов.
 8. Нужен ли evaluation-набор качества уже в MVP?
-9. Модель/размерность embeddings, квоты и стоимость Yandex GPT.
+9. Модель/размерность embeddings, квоты и стоимость YandexGPT.
 10. Production-площадка и требования к резидентности данных.
