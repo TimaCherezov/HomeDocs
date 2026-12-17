@@ -88,12 +88,24 @@ Documents.Api/Assistant.Api содержат REST Controllers; Knowledge.Api —
   `IMediator.Send`, возвращает результат. Бизнес-логики в Controller нет.
 - Application организуется по `Features/<UseCase>/`; command/query, handler,
   validator и response лежат рядом. Общих `Commands`/`Handlers` нет.
+- Доменная модель прагматично следует DDD: агрегаты защищают свои инварианты
+  через фабрики и методы, а не через публичные сеттеры. Контракты репозиториев
+  агрегатов и `IUnitOfWork` размещаются в `Domain/Abstractions`; Infrastructure
+  реализует отдельный Unit of Work, предоставляющий репозитории через свойства
+  (`unitOfWork.Documents`) и общий `SaveChangesAsync`. Application сохраняет
+  изменения одним вызовом в конце use case. Не добавляй доменное поведение и
+  DDD-абстракции только ради «богатой» модели.
 - CQRS — логический: команды меняют состояние, запросы читают. Отдельные
   проекты/БД под CQRS не создаём.
 - Mediator (Martin Othamar) + source generator регистрирует handler'ы; pipeline
   behaviors выполняют FluentValidation, логирование и другие сквозные аспекты.
-- Handler не знает про HTTP/gRPC; ожидаемые ошибки — `Result`/`Error`.
+- Handler не знает про HTTP/gRPC; ожидаемые ошибки use case — `Result`/`Error`.
+  API отображает известные типизированные ошибки и FluentValidation в
+  `ProblemDetails`; неизвестные исключения не маскируются под ошибки клиента.
 - Интерфейсы — только для реальных портов, не для каждого класса.
+- Для маппинга между доменными моделями и DTO используется Mapperly: генерация
+  кода на этапе компиляции, без runtime-reflection. Простые отображения не
+  требуют отдельной абстракции.
 - Сервисы не ссылаются друг на друга и не имеют общих доменных библиотек.
   gRPC `.proto` — общий контракт в `protos/`, но это не проект Contracts;
   Kafka-события остаются локальными DTO сервисов.

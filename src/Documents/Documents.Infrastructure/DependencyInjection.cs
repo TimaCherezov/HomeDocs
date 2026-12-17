@@ -1,4 +1,4 @@
-using Documents.Application.Abstractions;
+using Documents.Domain.Abstractions;
 using Documents.Infrastructure.Persistence;
 using Documents.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -22,7 +22,7 @@ public static class DependencyInjection
         services.AddDbContext<DocumentsDbContext>(options =>
             options.UseNpgsql(connectionString));
 
-        services.AddScoped<IDocumentRepository, DocumentRepository>();
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         return services;
     }
