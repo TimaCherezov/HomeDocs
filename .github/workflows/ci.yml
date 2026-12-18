@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+          cache: true
+          cache-dependency-path: |
+            Directory.Packages.props
+            Directory.Build.props
+            **/*.csproj
+
+      - name: Restore
+        run: dotnet restore HomeDocs.sln
+
+      - name: Build
+        run: dotnet build HomeDocs.sln --configuration Release --no-restore
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+          cache: true
+          cache-dependency-path: |
+            Directory.Packages.props
+            Directory.Build.props
+            **/*.csproj
+
+      - name: Restore
+        run: dotnet restore HomeDocs.sln
+
+      - name: Test
+        shell: bash
+        run: |
+          set +e
+          failed=0
+          results_dir="${{ github.workspace }}/TestResults"
+          mkdir -p "$results_dir"
+
+          for project in tests/*/*.csproj; do
+            name="$(basename "$project" .csproj)"
+            echo "Running tests for $name"
+            dotnet test "$project" \
+              --configuration Release \
+              --no-restore \
+              --results-directory "$results_dir" \
+              --logger "trx;LogFileName=${name}.trx"
+
+            if [ $? -ne 0 ]; then
+              failed=1
+            fi
+          done
+
+          exit "$failed"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults/**/*.trx
+          if-no-files-found: ignore
