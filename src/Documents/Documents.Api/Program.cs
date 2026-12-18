@@ -2,6 +2,7 @@ using Documents.Api.ErrorHandling;
 using Documents.Application.Common.Behaviors;
 using Documents.Application.Features.UploadDocument;
 using Documents.Infrastructure;
+using Documents.Infrastructure.Storage;
 using FluentValidation;
 using Scalar.AspNetCore;
 
@@ -13,6 +14,9 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 
 builder.Services.AddScoped<IValidator<UploadDocumentCommand>, UploadDocumentCommandValidator>();
+
+builder.Services.Configure<ObjectStorageOptions>(
+    builder.Configuration.GetRequiredSection(ObjectStorageOptions.Section));
 
 builder.Services.AddDocumentsInfrastructure(
     builder.Configuration.GetConnectionString("DocumentsDb")

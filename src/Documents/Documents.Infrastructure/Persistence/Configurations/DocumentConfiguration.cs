@@ -23,6 +23,10 @@ internal sealed class DocumentConfiguration : IEntityTypeConfiguration<Document>
         builder.Property(x => x.SizeBytes)
             .IsRequired();
 
+        builder.Property(x => x.StorageKey)
+            .HasMaxLength(Document.MaxStorageKeyLength)
+            .IsRequired();
+
         builder.Property(x => x.Status)
             .HasConversion<string>()
             .HasMaxLength(20)
