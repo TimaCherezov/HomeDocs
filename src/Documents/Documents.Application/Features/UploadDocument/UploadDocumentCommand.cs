@@ -6,4 +6,5 @@ public sealed record UploadDocumentCommand(
     string FileName,
     string ContentType,
     long SizeBytes,
-    Stream Content) : ICommand<UploadDocumentResponse>;
+    Stream Content,
+    string CorrelationId) : ICommand<UploadDocumentResponse>;

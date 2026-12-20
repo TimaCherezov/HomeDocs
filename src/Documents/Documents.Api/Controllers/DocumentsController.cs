@@ -28,7 +28,8 @@ public sealed class DocumentsController(IMediator mediator) : ControllerBase
             request.File.FileName,
             request.File.ContentType,
             request.File.Length,
-            content);
+            content,
+            HttpContext.TraceIdentifier);
 
         var response = await mediator.Send(command, cancellationToken);
         return Accepted(response);
