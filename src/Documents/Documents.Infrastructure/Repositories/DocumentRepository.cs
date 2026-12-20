@@ -1,6 +1,7 @@
 using Documents.Domain.Abstractions;
 using Documents.Domain.Documents;
 using Documents.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 
 namespace Documents.Infrastructure.Repositories;
 
@@ -10,5 +11,20 @@ internal sealed class DocumentRepository(DocumentsDbContext dbContext)
     public void Add(Document document)
     {
         dbContext.Documents.Add(document);
+    }
+
+    public Task<Document?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
+    {
+        return dbContext.Documents
+            .AsNoTracking()
+            .SingleOrDefaultAsync(document => document.Id == id, cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<Document>> ListAsync(CancellationToken cancellationToken)
+    {
+        return await dbContext.Documents
+            .AsNoTracking()
+            .OrderByDescending(document => document.CreatedAt)
+            .ToListAsync(cancellationToken);
     }
 }

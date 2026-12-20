@@ -1,3 +1,5 @@
+using Documents.Application.Features.DownloadDocument;
+using Documents.Application.Features.GetDocuments;
 using Documents.Application.Features.UploadDocument;
 using Documents.Api.Contracts;
 using Documents.Domain.Documents;
@@ -29,5 +31,28 @@ public sealed class DocumentsController(IMediator mediator) : ControllerBase
 
         var response = await mediator.Send(command, cancellationToken);
         return Accepted(response);
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<IReadOnlyList<GetDocumentsResponse>>> GetAll(
+        CancellationToken cancellationToken)
+    {
+        var response = await mediator.Send(new GetDocumentsQuery(), cancellationToken);
+        return Ok(response);
+    }
+
+    [HttpGet("{id:guid}/download")]
+    public async Task<IActionResult> Download(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        var response = await mediator.Send(new DownloadDocumentQuery(id), cancellationToken);
+
+        if (response is null)
+        {
+            return NotFound();
+        }
+
+        return File(response.Content, response.ContentType, response.FileName);
     }
 }

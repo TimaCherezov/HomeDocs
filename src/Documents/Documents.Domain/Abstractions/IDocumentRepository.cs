@@ -5,4 +5,8 @@ namespace Documents.Domain.Abstractions;
 public interface IDocumentRepository
 {
     void Add(Document document);
+
+    Task<Document?> GetByIdAsync(Guid id, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<Document>> ListAsync(CancellationToken cancellationToken);
 }
