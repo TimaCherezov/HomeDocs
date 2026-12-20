@@ -3,6 +3,7 @@ using Amazon.S3;
 using Documents.Application.Abstractions;
 using Documents.Domain.Abstractions;
 using Documents.Infrastructure.Persistence;
+using Documents.Infrastructure.Repositories;
 using Documents.Infrastructure.Storage;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -27,6 +28,7 @@ public static class DependencyInjection
             options.UseNpgsql(connectionString));
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<IOutbox, OutboxRepository>();
 
         services.AddOptions<ObjectStorageOptions>()
             .Validate(

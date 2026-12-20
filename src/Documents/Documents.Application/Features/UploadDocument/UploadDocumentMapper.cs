@@ -10,4 +10,8 @@ public static partial class UploadDocumentMapper
     [MapperIgnoreSource(nameof(Document.SizeBytes))]
     [MapperIgnoreSource(nameof(Document.StorageKey))]
     public static partial UploadDocumentResponse ToResponse(Document document);
+
+    [MapProperty(nameof(Document.Id), nameof(DocumentUploadedEvent.DocumentId))]
+    [MapperIgnoreSource(nameof(Document.Status))]
+    public static partial DocumentUploadedEvent ToDocumentUploadedEvent(Document document);
 }
