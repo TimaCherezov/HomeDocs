@@ -2,6 +2,7 @@ using Documents.Api.ErrorHandling;
 using Documents.Application.Common.Behaviors;
 using Documents.Application.Features.UploadDocument;
 using Documents.Infrastructure;
+using Documents.Infrastructure.Outbox;
 using Documents.Infrastructure.Storage;
 using FluentValidation;
 using Scalar.AspNetCore;
@@ -17,6 +18,9 @@ builder.Services.AddScoped<IValidator<UploadDocumentCommand>, UploadDocumentComm
 
 builder.Services.Configure<ObjectStorageOptions>(
     builder.Configuration.GetRequiredSection(ObjectStorageOptions.Section));
+
+builder.Services.Configure<KafkaOptions>(
+    builder.Configuration.GetRequiredSection(KafkaOptions.Section));
 
 builder.Services.AddDocumentsInfrastructure(
     builder.Configuration.GetConnectionString("DocumentsDb")

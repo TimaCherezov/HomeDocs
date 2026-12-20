@@ -58,7 +58,7 @@ namespace Documents.Infrastructure.Persistence.Migrations
                     b.ToTable("documents", (string)null);
                 });
 
-            modelBuilder.Entity("Documents.Infrastructure.Persistence.OutboxMessage", b =>
+            modelBuilder.Entity("Documents.Application.Outbox.OutboxMessage", b =>
                 {
                     b.Property<Guid>("EventId")
                         .HasColumnType("uuid");
@@ -88,13 +88,18 @@ namespace Documents.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("OccurredAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("PartitionKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.Property<DateTimeOffset?>("ProcessedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("EventId");
 
-                    b.HasIndex("NextAttemptAt", "CreatedAt")
-                        .HasDatabaseName("ix_outbox_messages_pending")
+                    b.HasIndex("PartitionKey", "CreatedAt", "EventId")
+                        .HasDatabaseName("ix_outbox_messages_pending_by_partition")
                         .HasFilter("\"ProcessedAt\" IS NULL");
 
                     b.ToTable("outbox_messages", (string)null);

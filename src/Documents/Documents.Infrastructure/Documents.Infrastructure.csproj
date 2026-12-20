@@ -5,6 +5,10 @@
     <PackageReference Include="AWSSDK.S3" />
     <PackageReference Include="Confluent.Kafka" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Documents.UnitTests" />
   </ItemGroup>
 </Project>

@@ -6,6 +6,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Documents\Documents.Application\Documents.Application.csproj" />
     <ProjectReference Include="..\..\src\Documents\Documents.Domain\Documents.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Documents\Documents.Infrastructure\Documents.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />

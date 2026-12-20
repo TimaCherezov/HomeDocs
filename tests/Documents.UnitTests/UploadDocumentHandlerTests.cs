@@ -33,11 +33,11 @@ public sealed class UploadDocumentHandlerTests
                 "application/pdf",
                 Arg.Any<CancellationToken>())
             .Returns(Task.CompletedTask);
-        var outbox = Substitute.For<IOutbox>();
+        var outboxRepository = Substitute.For<IOutboxRepository>();
+        unitOfWork.Outbox.Returns(outboxRepository);
         var handler = new UploadDocumentHandler(
             unitOfWork,
             storage,
-            outbox,
             Substitute.For<ILogger<UploadDocumentHandler>>());
 
         Document? addedDocument = null;
@@ -45,13 +45,21 @@ public sealed class UploadDocumentHandlerTests
             .Do(call => addedDocument = call.Arg<Document>());
 
         EventEnvelope<DocumentUploadedEvent>? uploadedEnvelope = null;
-        outbox.When(x => x.Add(Arg.Any<EventEnvelope<DocumentUploadedEvent>>()))
-            .Do(call => uploadedEnvelope = call.Arg<EventEnvelope<DocumentUploadedEvent>>());
+        string? uploadedPartitionKey = null;
+        outboxRepository.When(x => x.Add(
+                Arg.Any<EventEnvelope<DocumentUploadedEvent>>(),
+                Arg.Any<string>()))
+            .Do(call =>
+            {
+                uploadedEnvelope = call.ArgAt<EventEnvelope<DocumentUploadedEvent>>(0);
+                uploadedPartitionKey = call.ArgAt<string>(1);
+            });
 
         var response = await handler.Handle(command, CancellationToken.None);
 
         var document = Assert.IsType<Document>(addedDocument);
         var envelope = Assert.IsType<EventEnvelope<DocumentUploadedEvent>>(uploadedEnvelope);
+        Assert.Equal(document.Id.ToString(), uploadedPartitionKey);
         Assert.Equal(document.Id, envelope.Payload.DocumentId);
         Assert.Equal(document.StorageKey, envelope.Payload.StorageKey);
         Assert.Equal("manual.pdf", envelope.Payload.FileName);
@@ -73,7 +81,7 @@ public sealed class UploadDocumentHandlerTests
         Received.InOrder(() =>
         {
             repository.Add(document);
-            outbox.Add(envelope);
+            outboxRepository.Add(envelope, document.Id.ToString());
             unitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>());
         });
     }
@@ -104,11 +112,11 @@ public sealed class UploadDocumentHandlerTests
             .Returns(Task.CompletedTask);
         storage.DeleteAsync(Arg.Any<string>(), CancellationToken.None)
             .Returns(Task.CompletedTask);
-        var outbox = Substitute.For<IOutbox>();
+        var outboxRepository = Substitute.For<IOutboxRepository>();
+        unitOfWork.Outbox.Returns(outboxRepository);
         var handler = new UploadDocumentHandler(
             unitOfWork,
             storage,
-            outbox,
             Substitute.For<ILogger<UploadDocumentHandler>>());
 
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(
@@ -118,7 +126,9 @@ public sealed class UploadDocumentHandlerTests
             });
 
         Assert.Same(expectedException, exception);
-        outbox.Received(1).Add(Arg.Any<EventEnvelope<DocumentUploadedEvent>>());
+        outboxRepository.Received(1).Add(
+            Arg.Any<EventEnvelope<DocumentUploadedEvent>>(),
+            Arg.Any<string>());
         await storage.Received(1).DeleteAsync(
             Arg.Any<string>(),
             CancellationToken.None);
@@ -146,11 +156,11 @@ public sealed class UploadDocumentHandlerTests
                 "application/pdf",
                 Arg.Any<CancellationToken>())
             .Returns(Task.FromException(expectedException));
-        var outbox = Substitute.For<IOutbox>();
+        var outboxRepository = Substitute.For<IOutboxRepository>();
+        unitOfWork.Outbox.Returns(outboxRepository);
         var handler = new UploadDocumentHandler(
             unitOfWork,
             storage,
-            outbox,
             Substitute.For<ILogger<UploadDocumentHandler>>());
 
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(
@@ -160,7 +170,9 @@ public sealed class UploadDocumentHandlerTests
             });
 
         Assert.Same(expectedException, exception);
-        outbox.DidNotReceive().Add(Arg.Any<EventEnvelope<DocumentUploadedEvent>>());
+        outboxRepository.DidNotReceive().Add(
+            Arg.Any<EventEnvelope<DocumentUploadedEvent>>(),
+            Arg.Any<string>());
         repository.DidNotReceive().Add(Arg.Any<Document>());
         await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }

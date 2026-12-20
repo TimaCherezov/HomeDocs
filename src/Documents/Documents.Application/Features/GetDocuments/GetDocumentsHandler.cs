@@ -1,4 +1,4 @@
-using Documents.Domain.Abstractions;
+using Documents.Application.Abstractions;
 using Mediator;
 
 namespace Documents.Application.Features.GetDocuments;

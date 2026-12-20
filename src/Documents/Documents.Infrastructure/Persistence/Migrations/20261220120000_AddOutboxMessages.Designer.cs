@@ -61,7 +61,7 @@ namespace Documents.Infrastructure.Persistence.Migrations
                     b.ToTable("documents", (string)null);
                 });
 
-            modelBuilder.Entity("Documents.Infrastructure.Persistence.OutboxMessage", b =>
+            modelBuilder.Entity("Documents.Application.Outbox.OutboxMessage", b =>
                 {
                     b.Property<Guid>("EventId")
                         .HasColumnType("uuid");

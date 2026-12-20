@@ -1,6 +1,5 @@
 using Documents.Application.Abstractions;
 using Documents.Application.Outbox;
-using Documents.Domain.Abstractions;
 using Documents.Domain.Documents;
 using Mediator;
 using Microsoft.Extensions.Logging;
@@ -10,7 +9,6 @@ namespace Documents.Application.Features.UploadDocument;
 public sealed class UploadDocumentHandler(
     IUnitOfWork unitOfWork,
     IDocumentStorage storage,
-    IOutbox outbox,
     ILogger<UploadDocumentHandler> logger)
     : ICommandHandler<UploadDocumentCommand, UploadDocumentResponse>
 {
@@ -38,13 +36,15 @@ public sealed class UploadDocumentHandler(
         try
         {
             unitOfWork.Documents.Add(document);
-            outbox.Add(new EventEnvelope<DocumentUploadedEvent>(
-                Guid.CreateVersion7(),
-                DocumentUploadedEvent.EventType,
-                DocumentUploadedEvent.SchemaVersion,
-                DateTimeOffset.UtcNow,
-                command.CorrelationId,
-                UploadDocumentMapper.ToDocumentUploadedEvent(document)));
+            unitOfWork.Outbox.Add(
+                new EventEnvelope<DocumentUploadedEvent>(
+                    Guid.CreateVersion7(),
+                    DocumentUploadedEvent.EventType,
+                    DocumentUploadedEvent.SchemaVersion,
+                    DateTimeOffset.UtcNow,
+                    command.CorrelationId,
+                    UploadDocumentMapper.ToDocumentUploadedEvent(document)),
+                document.Id.ToString());
 
             await unitOfWork.SaveChangesAsync(cancellationToken);
         }

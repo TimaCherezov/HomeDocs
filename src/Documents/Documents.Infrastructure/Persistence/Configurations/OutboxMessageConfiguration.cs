@@ -1,3 +1,4 @@
+using Documents.Application.Outbox;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -12,6 +13,10 @@ internal sealed class OutboxMessageConfiguration : IEntityTypeConfiguration<Outb
         builder.HasKey(x => x.EventId);
 
         builder.Property(x => x.EventType)
+            .HasMaxLength(100)
+            .IsRequired();
+
+        builder.Property(x => x.PartitionKey)
             .HasMaxLength(100)
             .IsRequired();
 
@@ -31,8 +36,8 @@ internal sealed class OutboxMessageConfiguration : IEntityTypeConfiguration<Outb
         builder.Property(x => x.LastError)
             .HasMaxLength(2000);
 
-        builder.HasIndex(x => new { x.NextAttemptAt, x.CreatedAt })
-            .HasDatabaseName("ix_outbox_messages_pending")
+        builder.HasIndex(x => new { x.PartitionKey, x.CreatedAt, x.EventId })
+            .HasDatabaseName("ix_outbox_messages_pending_by_partition")
             .HasFilter("\"ProcessedAt\" IS NULL");
     }
 }

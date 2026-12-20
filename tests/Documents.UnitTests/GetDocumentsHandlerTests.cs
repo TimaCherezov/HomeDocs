@@ -1,3 +1,4 @@
+using Documents.Application.Abstractions;
 using Documents.Application.Features.GetDocuments;
 using Documents.Domain.Abstractions;
 using Documents.Domain.Documents;
