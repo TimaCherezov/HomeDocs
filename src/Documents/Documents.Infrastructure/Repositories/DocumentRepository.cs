@@ -13,6 +13,11 @@ internal sealed class DocumentRepository(DocumentsDbContext dbContext)
         dbContext.Documents.Add(document);
     }
 
+    public void Remove(Document document)
+    {
+        dbContext.Documents.Remove(document);
+    }
+
     public Task<Document?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
     {
         return dbContext.Documents

@@ -1,3 +1,4 @@
+using Documents.Application.Features.DeleteDocument;
 using Documents.Application.Features.DownloadDocument;
 using Documents.Application.Features.GetDocuments;
 using Documents.Application.Features.UploadDocument;
@@ -54,5 +55,15 @@ public sealed class DocumentsController(IMediator mediator) : ControllerBase
         }
 
         return File(response.Content, response.ContentType, response.FileName);
+    }
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> Delete(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        var deleted = await mediator.Send(new DeleteDocumentCommand(id), cancellationToken);
+
+        return deleted ? NoContent() : NotFound();
     }
 }
