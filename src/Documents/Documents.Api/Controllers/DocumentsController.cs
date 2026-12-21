@@ -63,7 +63,9 @@ public sealed class DocumentsController(IMediator mediator) : ControllerBase
         Guid id,
         CancellationToken cancellationToken)
     {
-        var deleted = await mediator.Send(new DeleteDocumentCommand(id), cancellationToken);
+        var deleted = await mediator.Send(
+            new DeleteDocumentCommand(id, HttpContext.TraceIdentifier),
+            cancellationToken);
 
         return deleted ? NoContent() : NotFound();
     }
