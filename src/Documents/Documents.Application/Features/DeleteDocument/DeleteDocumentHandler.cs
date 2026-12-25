@@ -1,5 +1,6 @@
 using Documents.Application.Abstractions;
-using Documents.Application.Outbox;
+using Documents.Domain.Abstractions;
+using Documents.Domain.Outbox;
 using Mediator;
 
 namespace Documents.Application.Features.DeleteDocument;

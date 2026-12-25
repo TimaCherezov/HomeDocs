@@ -1,5 +1,5 @@
-using Documents.Application.Abstractions;
 using Documents.Domain.Abstractions;
+using Documents.Domain.Abstractions.Repositories;
 using Documents.Infrastructure.Persistence;
 using Documents.Infrastructure.Repositories;
 

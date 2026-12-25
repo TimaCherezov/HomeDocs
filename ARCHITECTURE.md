@@ -89,9 +89,9 @@ Documents.Api/Assistant.Api содержат REST Controllers; Knowledge.Api —
 - Application организуется по `Features/<UseCase>/`; command/query, handler,
   validator и response лежат рядом. Общих `Commands`/`Handlers` нет.
 - Доменная модель прагматично следует DDD: агрегаты защищают свои инварианты
-  через фабрики и методы, а не через публичные сеттеры. Контракты репозиториев
-  агрегатов и `IUnitOfWork` размещаются в `Domain/Abstractions`; Infrastructure
-  реализует отдельный Unit of Work, предоставляющий репозитории через свойства
+  через фабрики и методы, а не через публичные сеттеры. `IUnitOfWork` размещается
+  в `Domain/Abstractions`, а контракты репозиториев — в `Domain/Abstractions/Repositories`.
+  Infrastructure реализует Unit of Work, предоставляющий репозитории через свойства
   (`unitOfWork.Documents`) и общий `SaveChangesAsync`. Application сохраняет
   изменения одним вызовом в конце use case. Не добавляй доменное поведение и
   DDD-абстракции только ради «богатой» модели.

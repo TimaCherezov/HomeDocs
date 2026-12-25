@@ -1,6 +1,7 @@
 using Amazon.Runtime;
 using Amazon.S3;
 using Documents.Application.Abstractions;
+using Documents.Domain.Abstractions;
 using Documents.Infrastructure.Outbox;
 using Documents.Infrastructure.Persistence;
 using Documents.Infrastructure.Storage;

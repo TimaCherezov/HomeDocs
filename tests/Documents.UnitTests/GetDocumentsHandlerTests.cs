@@ -1,6 +1,6 @@
-using Documents.Application.Abstractions;
 using Documents.Application.Features.GetDocuments;
 using Documents.Domain.Abstractions;
+using Documents.Domain.Abstractions.Repositories;
 using Documents.Domain.Documents;
 using NSubstitute;
 

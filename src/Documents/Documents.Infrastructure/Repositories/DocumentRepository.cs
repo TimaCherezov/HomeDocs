@@ -1,4 +1,4 @@
-using Documents.Domain.Abstractions;
+using Documents.Domain.Abstractions.Repositories;
 using Documents.Domain.Documents;
 using Documents.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;

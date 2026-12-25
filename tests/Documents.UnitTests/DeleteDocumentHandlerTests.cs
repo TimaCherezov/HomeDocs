@@ -1,7 +1,8 @@
 using Documents.Application.Abstractions;
 using Documents.Application.Features.DeleteDocument;
-using Documents.Application.Outbox;
 using Documents.Domain.Abstractions;
+using Documents.Domain.Abstractions.Repositories;
+using Documents.Domain.Outbox;
 using Documents.Domain.Documents;
 using NSubstitute;
 

@@ -1,4 +1,5 @@
 using Documents.Application.Abstractions;
+using Documents.Domain.Abstractions;
 using Mediator;
 
 namespace Documents.Application.Features.DownloadDocument;
