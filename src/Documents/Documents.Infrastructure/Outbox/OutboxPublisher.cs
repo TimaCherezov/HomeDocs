@@ -1,5 +1,5 @@
 using Confluent.Kafka;
-using Documents.Application.Abstractions;
+using Documents.Domain.Abstractions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 

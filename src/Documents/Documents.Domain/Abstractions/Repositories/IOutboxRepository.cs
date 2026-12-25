@@ -1,6 +1,6 @@
-using Documents.Application.Outbox;
+using Documents.Domain.Outbox;
 
-namespace Documents.Application.Abstractions;
+namespace Documents.Domain.Abstractions.Repositories;
 
 public interface IOutboxRepository
 {

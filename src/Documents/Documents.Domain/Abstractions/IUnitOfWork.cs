@@ -1,6 +1,6 @@
-using Documents.Domain.Abstractions;
+using Documents.Domain.Abstractions.Repositories;
 
-namespace Documents.Application.Abstractions;
+namespace Documents.Domain.Abstractions;
 
 public interface IUnitOfWork
 {

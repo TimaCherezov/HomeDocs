@@ -1,6 +1,7 @@
 using Confluent.Kafka;
-using Documents.Application.Abstractions;
-using Documents.Application.Outbox;
+using Documents.Domain.Abstractions;
+using Documents.Domain.Abstractions.Repositories;
+using Documents.Domain.Outbox;
 using Documents.Infrastructure.Outbox;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;

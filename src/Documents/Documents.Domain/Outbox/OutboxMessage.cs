@@ -1,4 +1,4 @@
-namespace Documents.Application.Outbox;
+namespace Documents.Domain.Outbox;
 
 public sealed class OutboxMessage(
     Guid eventId,

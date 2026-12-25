@@ -1,6 +1,6 @@
 using Documents.Domain.Documents;
 
-namespace Documents.Domain.Abstractions;
+namespace Documents.Domain.Abstractions.Repositories;
 
 public interface IDocumentRepository
 {

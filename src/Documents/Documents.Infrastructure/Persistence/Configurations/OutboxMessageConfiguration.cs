@@ -1,4 +1,4 @@
-using Documents.Application.Outbox;
+using Documents.Domain.Outbox;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

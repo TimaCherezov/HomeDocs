@@ -1,6 +1,6 @@
 using System.Text.Json;
-using Documents.Application.Abstractions;
-using Documents.Application.Outbox;
+using Documents.Domain.Abstractions.Repositories;
+using Documents.Domain.Outbox;
 using Documents.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
