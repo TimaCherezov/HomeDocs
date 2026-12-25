@@ -5,8 +5,7 @@ using Mediator;
 namespace Documents.Application.Features.DeleteDocument;
 
 public sealed class DeleteDocumentHandler(
-    IUnitOfWork unitOfWork,
-    IDocumentStorage storage)
+    IUnitOfWork unitOfWork)
     : ICommandHandler<DeleteDocumentCommand, bool>
 {
     public async ValueTask<bool> Handle(
@@ -20,7 +19,7 @@ public sealed class DeleteDocumentHandler(
             return false;
         }
 
-        await storage.DeleteAsync(document.StorageKey, cancellationToken);
+        unitOfWork.PendingStorageDeletions.Add(document.StorageKey);
 
         unitOfWork.Documents.Remove(document);
         unitOfWork.Outbox.Add(

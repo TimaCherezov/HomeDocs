@@ -46,11 +46,21 @@ public sealed class UploadDocumentHandler(
                     UploadDocumentMapper.ToDocumentUploadedEvent(document)),
                 document.Id.ToString());
 
-            await unitOfWork.SaveChangesAsync(cancellationToken);
         }
         catch
         {
             await TryDeleteAsync(storageKey);
+            throw;
+        }
+
+        try
+        {
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch
+        {
+            logger.LogWarning("Preserving original after unconfirmed upload commit for document {DocumentId}",
+                document.Id);
             throw;
         }
 

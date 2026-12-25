@@ -8,5 +8,7 @@ public interface IUnitOfWork
 
     IOutboxRepository Outbox { get; }
 
+    IPendingStorageDeletionRepository PendingStorageDeletions { get; }
+
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
 }

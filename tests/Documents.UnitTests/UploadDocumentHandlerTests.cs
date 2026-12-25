@@ -87,7 +87,7 @@ public sealed class UploadDocumentHandlerTests
     }
 
     [Fact]
-    public async Task Handle_DeletesStoredObject_WhenSaveFails()
+    public async Task Handle_PreservesStoredObject_WhenDatabaseCommitIsUnconfirmed()
     {
         await using var content = new MemoryStream([1, 2, 3]);
         var command = new UploadDocumentCommand(
@@ -129,7 +129,7 @@ public sealed class UploadDocumentHandlerTests
         outboxRepository.Received(1).Add(
             Arg.Any<EventEnvelope<DocumentUploadedEvent>>(),
             Arg.Any<string>());
-        await storage.Received(1).DeleteAsync(
+        await storage.DidNotReceive().DeleteAsync(
             Arg.Any<string>(),
             CancellationToken.None);
     }

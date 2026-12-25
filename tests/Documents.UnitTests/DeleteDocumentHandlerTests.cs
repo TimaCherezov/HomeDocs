@@ -10,7 +10,7 @@ namespace Documents.UnitTests;
 public sealed class DeleteDocumentHandlerTests
 {
     [Fact]
-    public async Task Handle_DeletesStorageObjectThenMetadataAndAddsOutboxMessage()
+    public async Task Handle_SavesStorageDeletionWithMetadataAndOutbox()
     {
         const string correlationId = "trace-123";
         var document = CreateDocument("documents/abc");
@@ -31,13 +31,12 @@ public sealed class DeleteDocumentHandlerTests
             });
         var unitOfWork = Substitute.For<IUnitOfWork>();
         unitOfWork.Documents.Returns(repository);
+        var pendingDeletions = Substitute.For<IPendingStorageDeletionRepository>();
+        unitOfWork.PendingStorageDeletions.Returns(pendingDeletions);
         unitOfWork.Outbox.Returns(outboxRepository);
         unitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(1));
-        var storage = Substitute.For<IDocumentStorage>();
-        storage.DeleteAsync(document.StorageKey, Arg.Any<CancellationToken>())
-            .Returns(Task.CompletedTask);
-        var handler = new DeleteDocumentHandler(unitOfWork, storage);
+        var handler = new DeleteDocumentHandler(unitOfWork);
 
         var deleted = await handler.Handle(
             new DeleteDocumentCommand(document.Id, correlationId),
@@ -55,7 +54,7 @@ public sealed class DeleteDocumentHandlerTests
         Assert.Equal(document.Id.ToString(), partitionKey);
         Received.InOrder(() =>
         {
-            storage.DeleteAsync(document.StorageKey, Arg.Any<CancellationToken>());
+            pendingDeletions.Add(document.StorageKey);
             repository.Remove(document);
             outboxRepository.Add(deletedEnvelope, partitionKey!);
             unitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>());
@@ -71,18 +70,17 @@ public sealed class DeleteDocumentHandlerTests
         var outboxRepository = Substitute.For<IOutboxRepository>();
         var unitOfWork = Substitute.For<IUnitOfWork>();
         unitOfWork.Documents.Returns(repository);
+        var pendingDeletions = Substitute.For<IPendingStorageDeletionRepository>();
+        unitOfWork.PendingStorageDeletions.Returns(pendingDeletions);
         unitOfWork.Outbox.Returns(outboxRepository);
-        var storage = Substitute.For<IDocumentStorage>();
-        var handler = new DeleteDocumentHandler(unitOfWork, storage);
+        var handler = new DeleteDocumentHandler(unitOfWork);
 
         var deleted = await handler.Handle(
             new DeleteDocumentCommand(Guid.CreateVersion7(), "trace-123"),
             CancellationToken.None);
 
         Assert.False(deleted);
-        await storage.DidNotReceive().DeleteAsync(
-            Arg.Any<string>(),
-            Arg.Any<CancellationToken>());
+        pendingDeletions.DidNotReceive().Add(Arg.Any<string>());
         repository.DidNotReceive().Remove(Arg.Any<Document>());
         outboxRepository.DidNotReceive().Add(
             Arg.Any<EventEnvelope<DocumentDeletedEvent>>(),
@@ -91,40 +89,7 @@ public sealed class DeleteDocumentHandlerTests
     }
 
     [Fact]
-    public async Task Handle_DoesNotRemoveMetadataOrAddEvent_WhenStorageDeleteFails()
-    {
-        var document = CreateDocument("documents/abc");
-        var expectedException = new InvalidOperationException("Object storage is unavailable.");
-        var repository = Substitute.For<IDocumentRepository>();
-        repository.GetByIdAsync(document.Id, Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<Document?>(document));
-        var outboxRepository = Substitute.For<IOutboxRepository>();
-        var unitOfWork = Substitute.For<IUnitOfWork>();
-        unitOfWork.Documents.Returns(repository);
-        unitOfWork.Outbox.Returns(outboxRepository);
-        var storage = Substitute.For<IDocumentStorage>();
-        storage.DeleteAsync(document.StorageKey, Arg.Any<CancellationToken>())
-            .Returns(Task.FromException(expectedException));
-        var handler = new DeleteDocumentHandler(unitOfWork, storage);
-
-        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
-            async () =>
-            {
-                await handler.Handle(
-                    new DeleteDocumentCommand(document.Id, "trace-123"),
-                    CancellationToken.None);
-            });
-
-        Assert.Same(expectedException, exception);
-        repository.DidNotReceive().Remove(Arg.Any<Document>());
-        outboxRepository.DidNotReceive().Add(
-            Arg.Any<EventEnvelope<DocumentDeletedEvent>>(),
-            Arg.Any<string>());
-        await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
-    }
-
-    [Fact]
-    public async Task Handle_PropagatesDatabaseError_AfterStorageDeleteAndOutboxAdd()
+    public async Task Handle_PropagatesDatabaseError_WithoutDeletingOriginal()
     {
         var document = CreateDocument("documents/abc");
         var expectedException = new InvalidOperationException("Database is unavailable.");
@@ -134,13 +99,12 @@ public sealed class DeleteDocumentHandlerTests
         var outboxRepository = Substitute.For<IOutboxRepository>();
         var unitOfWork = Substitute.For<IUnitOfWork>();
         unitOfWork.Documents.Returns(repository);
+        var pendingDeletions = Substitute.For<IPendingStorageDeletionRepository>();
+        unitOfWork.PendingStorageDeletions.Returns(pendingDeletions);
         unitOfWork.Outbox.Returns(outboxRepository);
         unitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>())
             .Returns(Task.FromException<int>(expectedException));
-        var storage = Substitute.For<IDocumentStorage>();
-        storage.DeleteAsync(document.StorageKey, Arg.Any<CancellationToken>())
-            .Returns(Task.CompletedTask);
-        var handler = new DeleteDocumentHandler(unitOfWork, storage);
+        var handler = new DeleteDocumentHandler(unitOfWork);
 
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(
             async () =>
@@ -151,9 +115,7 @@ public sealed class DeleteDocumentHandlerTests
             });
 
         Assert.Same(expectedException, exception);
-        await storage.Received(1).DeleteAsync(
-            document.StorageKey,
-            Arg.Any<CancellationToken>());
+        pendingDeletions.Received(1).Add(document.StorageKey);
         repository.Received(1).Remove(document);
         outboxRepository.Received(1).Add(
             Arg.Any<EventEnvelope<DocumentDeletedEvent>>(),

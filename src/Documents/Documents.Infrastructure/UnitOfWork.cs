@@ -11,6 +11,9 @@ internal sealed class UnitOfWork(DocumentsDbContext dbContext) : IUnitOfWork
 
     public IOutboxRepository Outbox { get; } = new OutboxRepository(dbContext);
 
+    public IPendingStorageDeletionRepository PendingStorageDeletions { get; } =
+        new PendingStorageDeletionRepository(dbContext);
+
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken)
     {
         return dbContext.SaveChangesAsync(cancellationToken);

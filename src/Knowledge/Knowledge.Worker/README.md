@@ -40,10 +40,11 @@ offset для повтора после ремонта. DLQ-потребител
    и `YandexEmbeddings__ApiKey`. Для user-secrets используйте двоеточие
    вместо двойного подчёркивания. Для Worker нужны отдельные учётные данные
    S3 с `s3:GetObject` на оригиналы. URL и имя бакета задаются в `ObjectStorage`.
-3. Остановите сервисы старой версии, примените миграции Knowledge из корня
+3. Остановите сервисы старой версии, примените обе миграции из корня
    репозитория и запустите сервисы новой версии.
 
    ```powershell
+   dotnet ef database update --project src/Documents/Documents.Infrastructure --startup-project src/Documents/Documents.Api
    dotnet ef database update --project src/Knowledge/Knowledge.Infrastructure --startup-project src/Knowledge/Knowledge.Worker
    dotnet run --project src/Knowledge/Knowledge.Worker
    ```

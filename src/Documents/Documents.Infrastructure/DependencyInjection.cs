@@ -29,6 +29,7 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<OutboxPublisher>();
         services.AddHostedService<OutboxPublisherWorker>();
+        services.AddHostedService<StorageDeletionWorker>();
 
         services.AddOptions<KafkaOptions>()
             .Validate(
